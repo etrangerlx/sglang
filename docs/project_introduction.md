@@ -36,13 +36,80 @@ Mini-SGLang 是 [SGLang](https://github.com/sgl-project/sglang) 的**紧凑实�
 
 ## 3. 支持的模型与硬件
 
-### 模型
+### 代码层支持的架构
 
-- `Llama-3` 系列（如 `meta-llama/Llama-3.1-8B-Instruct`、`Llama-3.1-70B-Instruct`）
-- `Qwen3` 系列，包括 **dense 与 MoE**（如 `Qwen/Qwen3-0.6B`、`Qwen/Qwen3-32B`）
-- `Qwen2.5` 系列
+模型注册表位于 `python/minisgl/models/register.py`，按 `config.json` 中的 `architectures[0]` 选择实现：
 
-模型实现位于 `python/minisgl/models/`，通过注册表按 `model_type` 自动选择；权重加载与切分工具在 `models/weight.py`、`models/utils.py`。
+| 模型族 | `architectures` 值 | 实现文件 |
+| --- | --- | --- |
+| Llama 3.x | `LlamaForCausalLM` | `models/llama.py` |
+| Qwen2 / Qwen2.5 | `Qwen2ForCausalLM` | `models/qwen2.py` |
+| Qwen3 dense | `Qwen3ForCausalLM` | `models/qwen3.py` |
+| Qwen3 MoE | `Qwen3MoeForCausalLM` | `models/qwen3_moe.py` |
+| Mistral | `MistralForCausalLM` | `models/mistral.py` |
+| Mistral 3 | `Mistral3ForConditionalGeneration` | `models/mistral.py`（映射到 `MistralForCausalLM`） |
+
+权重加载与切分工具在 `models/weight.py`、`models/utils.py`。
+
+### HuggingFace 仓库清单
+
+以下仓库可直接作为 `--model` 的参数（也可先下载到本地目录再传本地路径）。
+
+**Qwen3（dense，架构 `Qwen3ForCausalLM`）**
+
+| HF 仓库 | 规模 |
+| --- | --- |
+| [Qwen/Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) | 0.6B（本项目当前部署模型） |
+| [Qwen/Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B) | 1.7B |
+| [Qwen/Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B) | 4B |
+| [Qwen/Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B) | 8B |
+| [Qwen/Qwen3-14B](https://huggingface.co/Qwen/Qwen3-14B) | 14B |
+| [Qwen/Qwen3-32B](https://huggingface.co/Qwen/Qwen3-32B) | 32B |
+
+**Qwen3（MoE，架构 `Qwen3MoeForCausalLM`）**
+
+| HF 仓库 | 规模 |
+| --- | --- |
+| [Qwen/Qwen3-30B-A3B](https://huggingface.co/Qwen/Qwen3-30B-A3B) | 30B 总参数 / 3B 激活 |
+| [Qwen/Qwen3-235B-A22B](https://huggingface.co/Qwen/Qwen3-235B-A22B) | 235B 总参数 / 22B 激活 |
+
+**Qwen2.5（架构 `Qwen2ForCausalLM`）**
+
+[Qwen2.5 官方集合](https://huggingface.co/collections/Qwen/qwen25)提供 0.5B / 1.5B / 3B / 7B / 14B / 32B / 72B 七种规模，每种都有 base 与 Instruct 版本，例如：
+
+| HF 仓库 | 规模 |
+| --- | --- |
+| [Qwen/Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) | 0.5B |
+| [Qwen/Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) | 1.5B |
+| [Qwen/Qwen2.5-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct) | 3B |
+| [Qwen/Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) | 7B |
+| [Qwen/Qwen2.5-14B-Instruct](https://huggingface.co/Qwen/Qwen2.5-14B-Instruct) | 14B |
+| [Qwen/Qwen2.5-32B-Instruct](https://huggingface.co/Qwen/Qwen2.5-32B-Instruct) | 32B |
+| [Qwen/Qwen2.5-72B-Instruct](https://huggingface.co/Qwen/Qwen2.5-72B-Instruct) | 72B |
+
+**Llama 3.x（架构 `LlamaForCausalLM`）**
+
+| HF 仓库 | 规模 |
+| --- | --- |
+| [meta-llama/Llama-3.2-1B-Instruct](https://huggingface.co/meta-llama/Llama-3.2-1B-Instruct) | 1B |
+| [meta-llama/Llama-3.2-3B-Instruct](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct) | 3B |
+| [meta-llama/Llama-3.1-8B-Instruct](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct) | 8B |
+| [meta-llama/Llama-3.1-70B-Instruct](https://huggingface.co/meta-llama/Llama-3.1-70B-Instruct) | 70B（README 中的 `--tp 4` 示例） |
+| [meta-llama/Llama-3.3-70B-Instruct](https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct) | 70B |
+
+> Llama 仓库是 gated 模型，需先在 HuggingFace 申请访问许可并登录（`huggingface-cli login`），否则请改用 `--model-source modelscope` 或本地目录。
+
+**Mistral（架构 `MistralForCausalLM` / `Mistral3ForConditionalGeneration`）**
+
+| HF 仓库 | 规模 | 说明 |
+| --- | --- | --- |
+| [mistralai/Mistral-7B-Instruct-v0.3](https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3) | 7B | dense |
+| [mistralai/Mistral-Nemo-Instruct-2407](https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407) | 12B | dense |
+| [mistralai/Mistral-Small-3.1-24B-Instruct-2503](https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503) | 24B | 多模态模型；权重加载会跳过 `vision_tower` / `multi_modal_projector`，只跑文本部分 |
+
+> Mistral 3 属于"架构可加载"支持，文本路径可用，但视觉输入未实现；量化版（GGUF / AWQ / GPTQ）不被支持，因为加载器只读取 `.safetensors`。
+>
+> 判断任意第三方模型能否运行的最可靠方式：查看其 `config.json` 的 `architectures` 是否在上表中。同架构的微调模型（如 Qwen2.5-Coder、各类 Llama-3.1 衍生模型）通常可直接部署。
 
 ### 硬件与系统
 

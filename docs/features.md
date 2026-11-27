@@ -20,11 +20,24 @@ To scale performance across multiple GPUs, Mini-SGLang supports Tensor Paralleli
 
 ## Supported Models
 
-Our framework currently supports the following dense model architectures:
+The model registry (`python/minisgl/models/register.py`) supports the following architectures:
 
-- [`Llama-3`](https://huggingface.co/collections/meta-llama/llama-31) series
-- [`Qwen-3`](https://huggingface.co/collections/Qwen/qwen3) series (including MoE)
-- [`Qwen-2.5`](https://huggingface.co/collections/Qwen/qwen25) series
+- [`Llama-3`](https://huggingface.co/collections/meta-llama/llama-31) series — `LlamaForCausalLM`
+- [`Qwen3`](https://huggingface.co/collections/Qwen/qwen3) series, dense and MoE — `Qwen3ForCausalLM` / `Qwen3MoeForCausalLM`
+- [`Qwen2.5`](https://huggingface.co/collections/Qwen/qwen25) series — `Qwen2ForCausalLM`
+- [`Mistral`](https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3) series — `MistralForCausalLM` / `Mistral3ForConditionalGeneration` (text path only; vision weights are skipped)
+
+Representative HuggingFace repos that can be passed directly to `--model`:
+
+| Family | Repos |
+| --- | --- |
+| Qwen3 dense | `Qwen/Qwen3-0.6B`, `Qwen/Qwen3-1.7B`, `Qwen/Qwen3-4B`, `Qwen/Qwen3-8B`, `Qwen/Qwen3-14B`, `Qwen/Qwen3-32B` |
+| Qwen3 MoE | `Qwen/Qwen3-30B-A3B`, `Qwen/Qwen3-235B-A22B` |
+| Qwen2.5 | `Qwen/Qwen2.5-{0.5B,1.5B,3B,7B,14B,32B,72B}-Instruct` |
+| Llama 3.x | `meta-llama/Llama-3.2-1B-Instruct`, `meta-llama/Llama-3.2-3B-Instruct`, `meta-llama/Llama-3.1-8B-Instruct`, `meta-llama/Llama-3.1-70B-Instruct`, `meta-llama/Llama-3.3-70B-Instruct` |
+| Mistral | `mistralai/Mistral-7B-Instruct-v0.3`, `mistralai/Mistral-Nemo-Instruct-2407`, `mistralai/Mistral-Small-3.1-24B-Instruct-2503` |
+
+Llama repos are gated (accept the license and log in first, or use `--model-source modelscope`). Quantized checkpoints (GGUF/AWQ/GPTQ) are not supported — only `.safetensors` weights are loaded. See the [full model list with links](./project_introduction.md#huggingface-仓库清单) for details.
 
 ## Chunked Prefill
 
