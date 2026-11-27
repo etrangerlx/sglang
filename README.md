@@ -122,7 +122,27 @@ python -m minisgl --model "Qwen/Qwen3-0.6B"
 python -m minisgl --model "meta-llama/Llama-3.1-70B-Instruct" --tp 4 --port 30000
 ```
 
-Once the server is running, you can send requests using standard tools like `curl` or any OpenAI-compatible client.
+Once the server is running, you can send requests using standard tools like `curl` or any OpenAI-compatible client. For example, with a locally downloaded model:
+
+```bash
+python -m minisgl --model /workspace/models/Qwen3-0.6B
+
+curl http://127.0.0.1:1919/v1/models
+
+curl http://127.0.0.1:1919/v1/chat/completions \
+-H 'Content-Type: application/json' \
+-d '{
+"model": "/workspace/models/Qwen3-0.6B",
+"messages": [{"role": "user", "content": "Hello! Briefly introduce yourself."}],
+"max_tokens": 100
+}'
+```
+
+These deployment and verification steps are automated in [`tests/test_online_api.sh`](./tests/test_online_api.sh), which starts the server if needed, validates both responses, and cleans up afterwards:
+
+```bash
+bash tests/test_online_api.sh
+```
 
 ### 4. Interactive Shell
 
@@ -182,5 +202,6 @@ python3 -m sglang.launch_server --model "Qwen/Qwen3-32B" --tp 4 \
 
 ## 📚 Learn More
 
+- **[Project Introduction](./docs/project_introduction.md)**: 中文项目介绍——特性、架构、部署、API、参数速查与常见问题。
 - **[Detailed Features](./docs/features.md)**: Explore all available features and command-line arguments.
 - **[System Architecture](./docs/structures.md)**: Dive deep into the design and data flow of Mini-SGLang.
